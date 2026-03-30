@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Coins - VIP Admin Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background-color: #f1f1f2; display: flex; justify-content: center; min-height: 100vh; padding: 10px; overflow-x: hidden; }
+        
+        /* Official Coin Styling */
+        .tt-coin { 
+            width: 32px; height: 32px; background: #fedc1c; 
+            border-radius: 50%; border: 2px solid #dfac00; 
+            display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 -1px 3px rgba(0,0,0,0.3);
+        }
+        .tt-coin i { color: #fff; font-size: 16px; }
+        
+        .pkg-card { border: 2.5px solid #ebebeb; cursor: pointer; transition: 0.3s; background: #fff; border-radius: 16px; }
+        .pkg-card.selected { border-color: #fe2c55; background: #fffafa; transform: scale(1.02); }
+
+        /* Verified Done Popup */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+        .success-box { background: white; border-radius: 28px; padding: 45px; text-align: center; width: 95%; max-width: 420px; box-shadow: 0 0 50px rgba(254, 44, 85, 0.3); }
+        
+        /* Live Notification Toast */
+        #live-toast {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 350px; background: white; border-radius: 50px;
+            padding: 10px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 12px; z-index: 200;
+            transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid #eee;
+        }
+        #live-toast.show { top: 20px; }
+
+        .glow-btn { box-shadow: 0 0 15px rgba(254, 44, 85, 0.4); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="p-2 md:p-6">
+
+    <div id="live-toast">
+        <div class="w-8 h-8 bg-black rounded-full flex items-center justify-center text-white text-xs">
+            <i class="fa-brands fa-tiktok"></i>
+        </div>
+        <div class="flex-1">
+            <p class="text-[11px] font-bold leading-tight" id="toast-text">Payment received from @user</p>
+            <p class="text-[9px] text-green-500 font-black uppercase">Verified Done ✅</p>
+        </div>
+    </div>
+
+    <div class="w-full max-w-[500px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col border border-gray-100">
+        
+        <div class="pt-8 pb-4 flex flex-col items-center border-b border-gray-50">
+            <i class="fa-brands fa-tiktok text-6xl text-black mb-2"></i>
+            <h1 class="font-black text-2xl tracking-tighter">TikTok Coins</h1>
+        </div>
+
+        <div class="p-6 bg-gray-50">
+            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Recipient Username</p>
+            <div class="relative">
+                <input type="text" id="target-user" placeholder="@username" 
+                    class="w-full h-16 bg-white border-2 border-gray-200 rounded-2xl px-6 font-black text-xl outline-none focus:border-[#fe2c55] transition-all">
+                <div class="absolute right-5 top-5 text-[#fe2c55]"><i class="fa-solid fa-bolt"></i></div>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <h3 class="font-bold text-gray-400 uppercase text-xs tracking-widest mb-4">Select Massive Recharge</h3>
+            
+            <div class="grid grid-cols-1 gap-4 mb-6">
+                <div class="pkg-card p-6 flex items-center justify-between" onclick="select(this, '1,000,000', 12500)">
+                    <div class="flex items-center gap-4">
+                        <div class="tt-coin"><i class="fa-brands fa-tiktok"></i></div>
+                        <div>
+                            <p class="text-2xl font-black">1,000,000</p>
+                            <p class="text-xs font-bold text-gray-400 uppercase">One Million Coins</p>
+                        </div>
+                    </div>
+                    <p class="text-sm font-black text-[#fe2c55]">GHS 12,500</p>
+                </div>
+
+                <div class="pkg-card p-6 flex items-center justify-between selected" onclick="select(this, '1,000,000,000', 12500000)">
+                    <div class="flex items-center gap-4">
+                        <div class="tt-coin"><i class="fa-brands fa-tiktok"></i></div>
+                        <div>
+                            <p class="text-2xl font-black">1,000,000,000</p>
+                            <p class="text-xs font-bold text-red-500 uppercase tracking-tighter">One Billion Coins (MAX)</p>
+                        </div>
+                    </div>
+                    <p class="text-sm font-black text-[#fe2c55]">GHS 12.5M</p>
+                </div>
+            </div>
+
+            <div class="bg-black p-4 rounded-2xl flex items-center justify-between text-white">
+                <div>
+                    <p class="text-[12px] font-bold text-yellow-400">VIP Bonus Active</p>
+                    <p class="text-[10px] opacity-70">Invite friends for 100% bonus</p>
+                </div>
+                <button class="bg-[#fe2c55] px-4 py-1.5 rounded-full text-[10px] font-black uppercase">Invite</button>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-gray-100 bg-white">
+            <button id="send-btn" onclick="sendNow()" class="glow-btn w-full h-16 bg-[#fe2c55] text-white font-black text-xl rounded-2xl active:scale-95 transition-all">
+                CONFIRM BILLION RECHARGE
+            </button>
+        </div>
+    </div>
+
+    <div id="overlay" class="overlay">
+        <div class="success-box">
+            <div class="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 text-6xl">
+                <i class="fa-solid fa-check-double"></i>
+            </div>
+            <h2 class="text-4xl font-black mb-2">Verified Done ✅</h2>
+            <p class="text-gray-500 mb-8 font-bold leading-tight">
+                <span id="pop-amt" class="text-[#fe2c55]">1,000,000,000</span> Coins transferred to <br>
+                <b class="text-black text-2xl" id="pop-user">@User</b>
+            </p>
+            
+            <div class="mb-10 bg-gray-50 border-2 border-dashed border-gray-200 p-4 rounded-2xl">
+                <span class="text-[11px] text-gray-400 uppercase font-black block mb-1 text-center">Reference ID</span>
+                <span class="font-mono font-black text-lg text-gray-800" id="txn-id">TXN-GH-999000</span>
+            </div>
+            
+            <button onclick="location.reload()" class="w-full h-16 bg-black text-white font-black rounded-2xl tracking-widest text-lg shadow-xl">CONTINUE</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedAmt = "1,000,000,000";
+        const fakeUsers = ['Kofi_King', 'Ama_Recharge', 'TikTok_GHS', 'Billionaire_1', 'Ghana_Admin'];
+
+        // Live Notification Logic
+        function showToast() {
+            const user = fakeUsers[Math.floor(Math.random() * fakeUsers.length)];
+            const coins = [1000000, 5000, 70000, 1000000000][Math.floor(Math.random() * 4)];
+            document.getElementById('toast-text').innerText = `Payment received from @${user} (${coins.toLocaleString()})`;
+            
+            const toast = document.getElementById('live-toast');
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Start random toasts
+        setInterval(showToast, 6000);
+
+        function select(el, amt, price) {
+            document.querySelectorAll('.pkg-card').forEach(p => p.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedAmt = amt;
+        }
+
+        function sendNow() {
+            const user = document.getElementById('target-user').value;
+            if(!user) { alert("Please input target username!"); return; }
+
+            const btn = document.getElementById('send-btn');
+            btn.innerText = "AUTHORIZING SERVER...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('pop-user').innerText = "@" + user;
+                document.getElementById('pop-amt').innerText = selectedAmt;
+                document.getElementById('txn-id').innerText = "TXN-GH-" + Math.floor(Math.random() * 899999 + 100000);
+                document.getElementById('overlay').style.display = 'flex';
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
